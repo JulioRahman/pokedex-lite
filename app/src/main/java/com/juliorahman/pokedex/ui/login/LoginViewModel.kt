@@ -1,0 +1,104 @@
+package com.juliorahman.pokedex.ui.login
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.juliorahman.pokedex.domain.common.AuthValidationError
+import com.juliorahman.pokedex.domain.common.Result
+import com.juliorahman.pokedex.domain.usecase.LoginUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class LoginUiState(
+    val email: String = "",
+    val password: String = "",
+    val emailError: String? = null,
+    val passwordError: String? = null,
+    val generalError: String? = null,
+    val isLoading: Boolean = false,
+    val isSuccess: Boolean = false,
+)
+
+@HiltViewModel
+class LoginViewModel @Inject constructor(
+    private val loginUseCase: LoginUseCase,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    fun onEmailChange(email: String) {
+        _uiState.update {
+            it.copy(
+                email = email,
+                emailError = null,
+                generalError = null,
+            )
+        }
+    }
+
+    fun onPasswordChange(password: String) {
+        _uiState.update {
+            it.copy(
+                password = password,
+                passwordError = null,
+                generalError = null,
+            )
+        }
+    }
+
+    fun login() {
+        val state = _uiState.value
+        _uiState.update {
+            it.copy(
+                isLoading = true,
+                emailError = null,
+                passwordError = null,
+                generalError = null,
+            )
+        }
+
+        viewModelScope.launch {
+            val result = loginUseCase(state.email, state.password)
+
+            _uiState.update { current ->
+                when (result) {
+                    is Result.Success -> current.copy(isLoading = false, isSuccess = true)
+                    is Result.Error -> {
+                        val errors = mapError(result.error)
+                        current.copy(
+                            isLoading = false,
+                            emailError = errors.email,
+                            passwordError = errors.password,
+                            generalError = errors.general,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun mapError(error: AuthValidationError): FieldErrors {
+        return when (error) {
+            AuthValidationError.EMPTY_EMAIL -> FieldErrors(email = "Email tidak boleh kosong")
+            AuthValidationError.INVALID_EMAIL_FORMAT -> FieldErrors(email = "Format email tidak valid")
+            AuthValidationError.EMPTY_PASSWORD -> FieldErrors(password = "Password tidak boleh kosong")
+            AuthValidationError.INVALID_CREDENTIALS -> {
+                FieldErrors(general = "Email atau password salah")
+            }
+            AuthValidationError.EMPTY_NAME,
+            AuthValidationError.PASSWORD_TOO_SHORT,
+            AuthValidationError.EMAIL_ALREADY_REGISTERED -> FieldErrors()
+        }
+    }
+}
+
+private data class FieldErrors(
+    val email: String? = null,
+    val password: String? = null,
+    val general: String? = null,
+)
