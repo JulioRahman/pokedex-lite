@@ -4,13 +4,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.juliorahman.pokedex.ui.login.LoginScreen
+import com.juliorahman.pokedex.ui.main.MainScreen
+import com.juliorahman.pokedex.ui.navigation.Route
+import com.juliorahman.pokedex.ui.register.RegisterScreen
 import com.juliorahman.pokedex.ui.theme.PokedexTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -21,29 +29,46 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PokedexTheme {
+                val backStack = rememberNavBackStack(Route.Login)
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding),
-                    )
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        NavDisplay(
+                            backStack = backStack,
+                            onBack = dropUnlessResumed { backStack.removeLastOrNull() },
+                            entryDecorators = listOf(
+                                rememberSaveableStateHolderNavEntryDecorator(),
+                                rememberViewModelStoreNavEntryDecorator(),
+                            ),
+                            entryProvider = entryProvider {
+                                entry<Route.Login> {
+                                    LoginScreen(
+                                        onLoginSuccess = {
+                                            backStack.clear()
+                                            backStack.add(Route.Main)
+                                        },
+                                        onNavigateToRegister = {
+                                            backStack.add(Route.Register)
+                                        },
+                                    )
+                                }
+
+                                entry<Route.Register> {
+                                    RegisterScreen(
+                                        onRegisterSuccess = {
+                                            backStack.removeLastOrNull()
+                                        },
+                                    )
+                                }
+
+                                entry<Route.Main> {
+                                    MainScreen()
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier,
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PokedexTheme {
-        Greeting("Android")
     }
 }
