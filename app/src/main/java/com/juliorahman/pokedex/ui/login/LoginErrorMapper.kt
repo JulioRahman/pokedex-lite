@@ -26,6 +26,7 @@ fun AuthValidationError.toLoginFieldErrors(): LoginFieldErrors =
 
         AuthValidationError.EMPTY_NAME,
         AuthValidationError.PASSWORD_TOO_SHORT,
+        AuthValidationError.PASSWORD_MISMATCH,
         AuthValidationError.EMAIL_ALREADY_REGISTERED,
             -> LoginFieldErrors()
     }

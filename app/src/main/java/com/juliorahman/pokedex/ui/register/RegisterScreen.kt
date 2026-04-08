@@ -16,12 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juliorahman.pokedex.R
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun RegisterScreen(
@@ -30,8 +33,12 @@ fun RegisterScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) onRegisterSuccess()
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collectLatest { effect ->
+            when (effect) {
+                RegisterUiEffect.NavigateBack -> onRegisterSuccess()
+            }
+        }
     }
 
     Column(
@@ -40,7 +47,7 @@ fun RegisterScreen(
             .padding(24.dp),
     ) {
         Text(
-            text = "Register",
+            text = stringResource(R.string.register_title),
             style = MaterialTheme.typography.headlineLarge,
         )
 
@@ -49,9 +56,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = uiState.name,
             onValueChange = viewModel::onNameChange,
-            label = { Text("Nama") },
-            isError = uiState.nameError != null,
-            supportingText = uiState.nameError?.let { error -> { Text(error) } },
+            label = { Text(stringResource(R.string.name_label)) },
+            isError = uiState.nameErrorRes != null,
+            supportingText = uiState.nameErrorRes?.let { { Text(stringResource(it)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
@@ -62,9 +69,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
-            label = { Text("Email") },
-            isError = uiState.emailError != null,
-            supportingText = uiState.emailError?.let { error -> { Text(error) } },
+            label = { Text(stringResource(R.string.email_label)) },
+            isError = uiState.emailErrorRes != null,
+            supportingText = uiState.emailErrorRes?.let { { Text(stringResource(it)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email,
@@ -78,9 +85,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = uiState.password,
             onValueChange = viewModel::onPasswordChange,
-            label = { Text("Password") },
-            isError = uiState.passwordError != null,
-            supportingText = uiState.passwordError?.let { error -> { Text(error) } },
+            label = { Text(stringResource(R.string.password_label)) },
+            isError = uiState.passwordErrorRes != null,
+            supportingText = uiState.passwordErrorRes?.let { { Text(stringResource(it)) } },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
@@ -95,9 +102,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = uiState.confirmPassword,
             onValueChange = viewModel::onConfirmPasswordChange,
-            label = { Text("Konfirmasi Password") },
-            isError = uiState.confirmPasswordError != null,
-            supportingText = uiState.confirmPasswordError?.let { error -> { Text(error) } },
+            label = { Text(stringResource(R.string.confirm_password_label)) },
+            isError = uiState.confirmPasswordErrorRes != null,
+            supportingText = uiState.confirmPasswordErrorRes?.let { { Text(stringResource(it)) } },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
@@ -121,7 +128,7 @@ fun RegisterScreen(
                     strokeWidth = 2.dp,
                 )
             } else {
-                Text("Register")
+                Text(stringResource(R.string.register_button))
             }
         }
     }

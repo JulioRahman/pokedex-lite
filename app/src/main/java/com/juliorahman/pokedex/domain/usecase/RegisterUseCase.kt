@@ -14,6 +14,7 @@ class RegisterUseCase @Inject constructor(
         name: String,
         email: String,
         password: String,
+        confirmPassword: String,
     ): Result<User, AuthValidationError> {
         val error = when {
             name.isBlank() ->
@@ -30,6 +31,9 @@ class RegisterUseCase @Inject constructor(
 
             password.length < 6 ->
                 AuthValidationError.PASSWORD_TOO_SHORT
+
+            password != confirmPassword ->
+                AuthValidationError.PASSWORD_MISMATCH
 
             else -> null
         }
