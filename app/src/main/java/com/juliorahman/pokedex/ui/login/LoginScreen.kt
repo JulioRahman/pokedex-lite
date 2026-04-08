@@ -18,12 +18,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juliorahman.pokedex.R
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun LoginScreen(
@@ -33,8 +36,12 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) onLoginSuccess()
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collectLatest { effect ->
+            when (effect) {
+                LoginUiEffect.NavigateToHome -> onLoginSuccess()
+            }
+        }
     }
 
     Column(
@@ -43,7 +50,7 @@ fun LoginScreen(
             .padding(24.dp),
     ) {
         Text(
-            text = "Login",
+            text = stringResource(R.string.login_title),
             style = MaterialTheme.typography.headlineLarge,
         )
 
@@ -52,9 +59,9 @@ fun LoginScreen(
         OutlinedTextField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
-            label = { Text("Email") },
-            isError = uiState.emailError != null,
-            supportingText = uiState.emailError?.let { error -> { Text(error) } },
+            label = { Text(stringResource(R.string.email_label)) },
+            isError = uiState.emailErrorRes != null,
+            supportingText = uiState.emailErrorRes?.let { { Text(stringResource(it)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email,
@@ -68,9 +75,9 @@ fun LoginScreen(
         OutlinedTextField(
             value = uiState.password,
             onValueChange = viewModel::onPasswordChange,
-            label = { Text("Password") },
-            isError = uiState.passwordError != null,
-            supportingText = uiState.passwordError?.let { error -> { Text(error) } },
+            label = { Text(stringResource(R.string.password_label)) },
+            isError = uiState.passwordErrorRes != null,
+            supportingText = uiState.passwordErrorRes?.let { { Text(stringResource(it)) } },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
@@ -80,10 +87,10 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        uiState.generalError?.let { error ->
+        uiState.generalErrorRes?.let { errorRes ->
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = error,
+                text = stringResource(errorRes),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -103,7 +110,7 @@ fun LoginScreen(
                     strokeWidth = 2.dp,
                 )
             } else {
-                Text("Login")
+                Text(stringResource(R.string.login_button))
             }
         }
 
@@ -113,7 +120,7 @@ fun LoginScreen(
             onClick = onNavigateToRegister,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
-            Text("Belum punya akun? Register")
+            Text(stringResource(R.string.register_prompt))
         }
     }
 }
