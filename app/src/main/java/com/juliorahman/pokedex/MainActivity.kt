@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.juliorahman.pokedex.ui.detail.DetailScreen
 import com.juliorahman.pokedex.ui.home.HomeScreen
 import com.juliorahman.pokedex.ui.login.LoginScreen
 import com.juliorahman.pokedex.ui.navigation.Route
@@ -62,7 +63,15 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 entry<Route.Home> {
-                                    HomeScreen()
+                                    HomeScreen(
+                                        onNavigateToDetail = { name ->
+                                            backStack.add(Route.Detail(name))
+                                        },
+                                    )
+                                }
+
+                                entry<Route.Detail> { detailRoute ->
+                                    DetailScreen(name = detailRoute.name)
                                 }
                             },
                         )
