@@ -13,22 +13,23 @@ class LoginUseCase @Inject constructor(
     suspend operator fun invoke(
         email: String,
         password: String,
-    ): Result<User, AuthValidationError> {
-        val error = when {
-            email.isBlank() ->
-                AuthValidationError.EMPTY_EMAIL
+    ): Result<User, List<AuthValidationError>> {
+        val errors = buildList {
+            if (email.isBlank())
+                add(AuthValidationError.EMPTY_EMAIL)
+            else {
+                if (!isValidEmail(email))
+                    add(AuthValidationError.INVALID_EMAIL_FORMAT)
+            }
 
-            !isValidEmail(email) ->
-                AuthValidationError.INVALID_EMAIL_FORMAT
-
-            password.isBlank() ->
-                AuthValidationError.EMPTY_PASSWORD
-
-            else -> null
+            if (password.isBlank())
+                add(AuthValidationError.EMPTY_PASSWORD)
         }
-        if (error != null) return Result.Error(error)
+        if (errors.isNotEmpty()) return Result.Error(errors)
 
-        return authRepository.login(email, password)
+        return when (val result = authRepository.login(email, password)) {
+            is Result.Success -> result
+            is Result.Error -> Result.Error(listOf(result.error))
+        }
     }
-
 }

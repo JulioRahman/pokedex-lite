@@ -10,7 +10,17 @@ data class LoginFieldErrors(
     @param:StringRes val generalErrorRes: Int? = null,
 )
 
-fun AuthValidationError.toLoginFieldErrors(): LoginFieldErrors =
+fun List<AuthValidationError>.toLoginFieldErrors(): LoginFieldErrors =
+    fold(LoginFieldErrors()) { acc, error ->
+        val field = error.toLoginFieldError()
+        acc.copy(
+            emailErrorRes = acc.emailErrorRes ?: field.emailErrorRes,
+            passwordErrorRes = acc.passwordErrorRes ?: field.passwordErrorRes,
+            generalErrorRes = acc.generalErrorRes ?: field.generalErrorRes,
+        )
+    }
+
+private fun AuthValidationError.toLoginFieldError(): LoginFieldErrors =
     when (this) {
         AuthValidationError.EMPTY_EMAIL ->
             LoginFieldErrors(emailErrorRes = R.string.error_email_empty)

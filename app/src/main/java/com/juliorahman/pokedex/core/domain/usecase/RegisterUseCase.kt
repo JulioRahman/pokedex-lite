@@ -15,30 +15,32 @@ class RegisterUseCase @Inject constructor(
         email: String,
         password: String,
         confirmPassword: String,
-    ): Result<User, AuthValidationError> {
-        val error = when {
-            name.isBlank() ->
-                AuthValidationError.EMPTY_NAME
+    ): Result<User, List<AuthValidationError>> {
+        val errors = buildList {
+            if (name.isBlank())
+                add(AuthValidationError.EMPTY_NAME)
 
-            email.isBlank() ->
-                AuthValidationError.EMPTY_EMAIL
+            if (email.isBlank())
+                add(AuthValidationError.EMPTY_EMAIL)
+            else {
+                if (!isValidEmail(email))
+                    add(AuthValidationError.INVALID_EMAIL_FORMAT)
+            }
 
-            !isValidEmail(email) ->
-                AuthValidationError.INVALID_EMAIL_FORMAT
-
-            password.isBlank() ->
-                AuthValidationError.EMPTY_PASSWORD
-
-            password.length < 6 ->
-                AuthValidationError.PASSWORD_TOO_SHORT
-
-            password != confirmPassword ->
-                AuthValidationError.PASSWORD_MISMATCH
-
-            else -> null
+            if (password.isBlank())
+                add(AuthValidationError.EMPTY_PASSWORD)
+            else {
+                if (password.length < 6)
+                    add(AuthValidationError.PASSWORD_TOO_SHORT)
+                if (password != confirmPassword)
+                    add(AuthValidationError.PASSWORD_MISMATCH)
+            }
         }
-        if (error != null) return Result.Error(error)
+        if (errors.isNotEmpty()) return Result.Error(errors)
 
-        return authRepository.register(name, email, password)
+        return when (val result = authRepository.register(name, email, password)) {
+            is Result.Success -> result
+            is Result.Error -> Result.Error(listOf(result.error))
+        }
     }
 }

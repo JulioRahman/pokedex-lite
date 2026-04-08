@@ -11,7 +11,18 @@ data class RegisterFieldErrors(
     @param:StringRes val confirmPasswordErrorRes: Int? = null,
 )
 
-fun AuthValidationError.toRegisterFieldErrors(): RegisterFieldErrors =
+fun List<AuthValidationError>.toRegisterFieldErrors(): RegisterFieldErrors =
+    fold(RegisterFieldErrors()) { acc, error ->
+        val field = error.toRegisterFieldError()
+        acc.copy(
+            nameErrorRes = acc.nameErrorRes ?: field.nameErrorRes,
+            emailErrorRes = acc.emailErrorRes ?: field.emailErrorRes,
+            passwordErrorRes = acc.passwordErrorRes ?: field.passwordErrorRes,
+            confirmPasswordErrorRes = acc.confirmPasswordErrorRes ?: field.confirmPasswordErrorRes,
+        )
+    }
+
+private fun AuthValidationError.toRegisterFieldError(): RegisterFieldErrors =
     when (this) {
         AuthValidationError.EMPTY_NAME ->
             RegisterFieldErrors(nameErrorRes = R.string.error_name_empty)
