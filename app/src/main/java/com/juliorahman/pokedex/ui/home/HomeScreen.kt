@@ -17,21 +17,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juliorahman.pokedex.R
 
 @Composable
 fun HomeScreen(
     onNavigateToDetail: (String) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
 
     LaunchedEffect(lazyListState) {
@@ -53,22 +55,24 @@ fun HomeScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
-            uiState.error != null && uiState.pokemonList.isEmpty() -> {
+            uiState.errorRes != null && uiState.pokemonList.isEmpty() -> {
                 Column(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        text = uiState.error.orEmpty(),
-                        textAlign = TextAlign.Center,
-                    )
+                    uiState.errorRes?.let { errorRes ->
+                        Text(
+                            text = stringResource(errorRes),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     Button(
                         onClick = viewModel::refresh,
                         modifier = Modifier.padding(top = 12.dp),
                     ) {
-                        Text("Retry")
+                        Text(stringResource(R.string.retry_button))
                     }
                 }
             }
