@@ -15,8 +15,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.juliorahman.pokedex.ui.home.HomeScreen
 import com.juliorahman.pokedex.ui.login.LoginScreen
-import com.juliorahman.pokedex.ui.main.MainScreen
 import com.juliorahman.pokedex.ui.navigation.Route
 import com.juliorahman.pokedex.ui.register.RegisterScreen
 import com.juliorahman.pokedex.ui.theme.PokedexTheme
@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
                                     LoginScreen(
                                         onLoginSuccess = {
                                             backStack.clear()
-                                            backStack.add(Route.Main)
+                                            backStack.add(Route.Home)
                                         },
                                         onNavigateToRegister = {
                                             backStack.add(Route.Register)
@@ -61,8 +61,8 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                entry<Route.Main> {
-                                    MainScreen()
+                                entry<Route.Home> {
+                                    HomeScreen()
                                 }
                             },
                         )
