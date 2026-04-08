@@ -1,6 +1,6 @@
 package com.juliorahman.pokedex.di
 
-import com.juliorahman.pokedex.data.network.PokeApiService
+import com.juliorahman.pokedex.core.data.network.PokeApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -15,11 +15,11 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.juliorahman.pokedex.ui.detail.DetailScreen
-import com.juliorahman.pokedex.ui.home.HomeScreen
-import com.juliorahman.pokedex.ui.login.LoginScreen
-import com.juliorahman.pokedex.ui.navigation.Route
-import com.juliorahman.pokedex.ui.register.RegisterScreen
+import com.juliorahman.pokedex.feature.auth.login.LoginScreen
+import com.juliorahman.pokedex.feature.auth.register.RegisterScreen
+import com.juliorahman.pokedex.feature.detail.DetailScreen
+import com.juliorahman.pokedex.feature.home.HomeScreen
+import com.juliorahman.pokedex.navigation.Route
 import com.juliorahman.pokedex.ui.theme.PokedexTheme
 import dagger.hilt.android.AndroidEntryPoint
 

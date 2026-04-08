@@ -2,8 +2,8 @@ package com.juliorahman.pokedex.di
 
 import android.content.Context
 import androidx.room.Room
-import com.juliorahman.pokedex.data.local.dao.UserDao
-import com.juliorahman.pokedex.data.local.database.AppDatabase
+import com.juliorahman.pokedex.core.data.local.dao.UserDao
+import com.juliorahman.pokedex.core.data.local.database.AppDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
