@@ -5,8 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -18,7 +22,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.juliorahman.pokedex.feature.auth.login.LoginScreen
 import com.juliorahman.pokedex.feature.auth.register.RegisterScreen
 import com.juliorahman.pokedex.feature.detail.DetailScreen
-import com.juliorahman.pokedex.feature.home.HomeScreen
+import com.juliorahman.pokedex.navigation.MainScreen
 import com.juliorahman.pokedex.navigation.Route
 import com.juliorahman.pokedex.ui.theme.PokedexTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,7 +37,11 @@ class MainActivity : ComponentActivity() {
                 val backStack = rememberNavBackStack(Route.Login)
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
+                    Box(
+                        modifier = Modifier.consumeWindowInsets(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
+                        ),
+                    ) {
                         NavDisplay(
                             backStack = backStack,
                             onBack = dropUnlessResumed { backStack.removeLastOrNull() },
@@ -46,7 +54,7 @@ class MainActivity : ComponentActivity() {
                                     LoginScreen(
                                         onLoginSuccess = {
                                             backStack.clear()
-                                            backStack.add(Route.Home)
+                                            backStack.add(Route.Main)
                                         },
                                         onNavigateToRegister = {
                                             backStack.add(Route.Register)
@@ -62,8 +70,9 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                entry<Route.Home> {
-                                    HomeScreen(
+                                entry<Route.Main> {
+                                    MainScreen(
+                                        innerPadding = innerPadding,
                                         onNavigateToDetail = { name ->
                                             backStack.add(Route.Detail(name))
                                         },

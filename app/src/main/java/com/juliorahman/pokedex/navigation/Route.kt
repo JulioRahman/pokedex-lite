@@ -11,7 +11,7 @@ sealed interface Route : NavKey {
     data object Register : Route
 
     @Serializable
-    data object Home : Route
+    data object Main : Route
 
     @Serializable
     data class Detail(val name: String) : Route
