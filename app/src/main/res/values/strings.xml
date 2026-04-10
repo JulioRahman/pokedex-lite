@@ -24,4 +24,6 @@
     <string name="search_pokemon_placeholder_exact">Search exact Pokemon name</string>
     <string name="error_search_query_empty">Please enter a pokemon name</string>
     <string name="error_search_pokemon_network">Network error, try again</string>
+    <string name="offline_cached_banner">You\'re offline — showing cached data</string>
+    <string name="detail_abilities_title">Abilities</string>
 </resources>

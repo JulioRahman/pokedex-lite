@@ -134,6 +134,7 @@ class HomeViewModel @Inject constructor(
                             canLoadMore = result.data.size == LIMIT,
                             isLoading = false,
                             isLoadingMore = false,
+                            isOffline = result.isFromCache,
                         )
                     }
                 }

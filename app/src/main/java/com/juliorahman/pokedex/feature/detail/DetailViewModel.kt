@@ -41,7 +41,10 @@ class DetailViewModel @AssistedInject constructor(
                 when (val result = getPokemonDetailUseCase(name)) {
                     is Result.Success -> {
                         _uiState.update {
-                            it.copy(pokemonDetail = result.data)
+                            it.copy(
+                                pokemonDetail = result.data,
+                                isOffline = result.isFromCache,
+                            )
                         }
                     }
 
