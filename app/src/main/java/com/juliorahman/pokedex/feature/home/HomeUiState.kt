@@ -9,6 +9,7 @@ data class HomeUiState(
     @param:StringRes val searchError: Int? = null,
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
+    val isLoadMoreError: Boolean = false,
     val isOffline: Boolean = false,
     @param:StringRes val errorRes: Int? = null,
     val offset: Int = 0,

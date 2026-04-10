@@ -35,6 +35,7 @@ private fun AuthValidationError.toLoginFieldError(): LoginFieldErrors =
             LoginFieldErrors(generalErrorRes = R.string.error_invalid_credentials)
 
         AuthValidationError.EMPTY_NAME,
+        AuthValidationError.EMPTY_CONFIRM_PASSWORD,
         AuthValidationError.PASSWORD_TOO_SHORT,
         AuthValidationError.PASSWORD_MISMATCH,
         AuthValidationError.EMAIL_ALREADY_REGISTERED,

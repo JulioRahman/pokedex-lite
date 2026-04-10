@@ -17,6 +17,7 @@
     <string name="error_name_empty">Name cannot be empty</string>
     <string name="error_email_registered">Email is already registered</string>
     <string name="error_password_too_short">Password must be at least 6 characters</string>
+    <string name="error_confirm_password_empty">Confirm password cannot be empty</string>
     <string name="error_password_mismatch">Passwords do not match</string>
     <string name="error_load_pokemon">Failed to load Pokemon</string>
     <string name="error_load_more_pokemon">Failed to load more Pokemon</string>

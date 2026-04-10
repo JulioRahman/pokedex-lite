@@ -46,6 +46,7 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
+    val listErrorRes = uiState.errorRes
 
     LaunchedEffect(viewModel) {
         viewModel.searchEvent.collect { event ->
@@ -156,12 +157,6 @@ fun HomeScreen(
                                     }
                                 }
 
-                                if (uiState.isOffline) {
-                                    item {
-                                        Spacer(modifier = Modifier.height(72.dp))
-                                    }
-                                }
-
                                 if (uiState.isLoadingMore) {
                                     item {
                                         Box(
@@ -174,13 +169,47 @@ fun HomeScreen(
                                         }
                                     }
                                 }
+
+                                if (listErrorRes != null && uiState.pokemonList.isNotEmpty()) {
+                                    item {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            Text(
+                                                text = stringResource(listErrorRes),
+                                                color = MaterialTheme.colorScheme.error,
+                                                textAlign = TextAlign.Center,
+                                            )
+                                            Button(
+                                                onClick = {
+                                                    if (uiState.isLoadMoreError) {
+                                                        viewModel.loadMore()
+                                                    } else {
+                                                        viewModel.refresh()
+                                                    }
+                                                },
+                                                modifier = Modifier.padding(top = 12.dp),
+                                            ) {
+                                                Text(stringResource(R.string.retry_button))
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (uiState.isOffline) {
+                                    item {
+                                        Spacer(modifier = Modifier.height(72.dp))
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-
         if (uiState.isOffline) {
             OfflineBanner(
                 modifier = Modifier

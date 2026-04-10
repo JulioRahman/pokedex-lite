@@ -39,6 +39,9 @@ private fun AuthValidationError.toRegisterFieldError(): RegisterFieldErrors =
         AuthValidationError.EMPTY_PASSWORD ->
             RegisterFieldErrors(passwordErrorRes = R.string.error_password_empty)
 
+        AuthValidationError.EMPTY_CONFIRM_PASSWORD ->
+            RegisterFieldErrors(confirmPasswordErrorRes = R.string.error_confirm_password_empty)
+
         AuthValidationError.PASSWORD_TOO_SHORT ->
             RegisterFieldErrors(passwordErrorRes = R.string.error_password_too_short)
 

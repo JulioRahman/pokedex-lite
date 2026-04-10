@@ -115,6 +115,7 @@ class HomeViewModel @Inject constructor(
                 isLoading = !isLoadingMore,
                 isLoadingMore = isLoadingMore,
                 errorRes = null,
+                isLoadMoreError = false,
             )
         }
 
@@ -134,6 +135,7 @@ class HomeViewModel @Inject constructor(
                             canLoadMore = result.data.size == LIMIT,
                             isLoading = false,
                             isLoadingMore = false,
+                            isLoadMoreError = false,
                             isOffline = result.isFromCache,
                         )
                     }
@@ -145,6 +147,7 @@ class HomeViewModel @Inject constructor(
                             errorRes = result.error.toHomeErrorRes(isLoadingMore = isLoadingMore),
                             isLoading = false,
                             isLoadingMore = false,
+                            isLoadMoreError = isLoadingMore,
                         )
                     }
                 }
