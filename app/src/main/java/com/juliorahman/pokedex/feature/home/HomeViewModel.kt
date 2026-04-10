@@ -50,6 +50,18 @@ class HomeViewModel @Inject constructor(
             return
         }
 
+        _uiState.value.pokemonList
+            .firstOrNull { pokemon -> pokemon.name.equals(query, ignoreCase = true) }
+            ?.let { pokemon ->
+                _uiState.update {
+                    it.copy(searchError = null)
+                }
+                viewModelScope.launch {
+                    searchEventChannel.send(SearchEvent.NavigateToDetail(pokemon.name))
+                }
+                return
+            }
+
         _uiState.update {
             it.copy(
                 isLoading = true,
@@ -88,7 +100,14 @@ class HomeViewModel @Inject constructor(
 
     fun loadMore() {
         val currentState = _uiState.value
-        if (currentState.isLoading || currentState.isLoadingMore || !currentState.canLoadMore) return
+        if (
+            currentState.isLoading ||
+            currentState.isLoadingMore ||
+            !currentState.canLoadMore ||
+            currentState.searchQuery.isNotBlank()
+        ) {
+            return
+        }
 
         fetchPokemon(offset = currentState.offset, isLoadingMore = true)
     }
