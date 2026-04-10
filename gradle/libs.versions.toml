@@ -19,6 +19,7 @@ retrofit = "3.0.0"
 okhttp = "5.3.2"
 gson = "2.13.2"
 datastore = "1.2.1"
+couchbaseLite = "4.0.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -51,6 +52,7 @@ retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-
 okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+couchbase-lite-android-ktx = { group = "com.couchbase.lite", name = "couchbase-lite-android-ktx", version.ref = "couchbaseLite" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
