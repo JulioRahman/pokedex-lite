@@ -5,6 +5,8 @@ import com.juliorahman.pokedex.core.domain.model.Pokemon
 
 data class HomeUiState(
     val pokemonList: List<Pokemon> = emptyList(),
+    val searchQuery: String = "",
+    @param:StringRes val searchError: Int? = null,
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
     @param:StringRes val errorRes: Int? = null,

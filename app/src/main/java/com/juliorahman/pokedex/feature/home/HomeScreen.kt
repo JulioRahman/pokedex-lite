@@ -3,16 +3,23 @@ package com.juliorahman.pokedex.feature.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -22,6 +29,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,6 +44,14 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
 
+    LaunchedEffect(viewModel) {
+        viewModel.searchEvent.collect { event ->
+            when (event) {
+                is SearchEvent.NavigateToDetail -> onNavigateToDetail(event.name)
+            }
+        }
+    }
+
     LaunchedEffect(lazyListState) {
         snapshotFlow { lazyListState.layoutInfo }
             .collect { layoutInfo ->
@@ -49,72 +65,103 @@ fun HomeScreen(
             }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when {
-            uiState.isLoading && uiState.pokemonList.isEmpty() -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
+    Column(modifier = Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = uiState.searchQuery,
+            onValueChange = viewModel::onSearchQueryChanged,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            placeholder = { Text(stringResource(R.string.search_pokemon_placeholder_exact)) },
+            trailingIcon = {
+                IconButton(onClick = viewModel::searchPokemon) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                    )
+                }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { viewModel.searchPokemon() }),
+            singleLine = true,
+        )
 
-            uiState.errorRes != null && uiState.pokemonList.isEmpty() -> {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    uiState.errorRes?.let { errorRes ->
-                        Text(
-                            text = stringResource(errorRes),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    Button(
-                        onClick = viewModel::refresh,
-                        modifier = Modifier.padding(top = 12.dp),
+        uiState.searchError?.let { searchError ->
+            Text(
+                text = stringResource(searchError),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            when {
+                uiState.isLoading && uiState.pokemonList.isEmpty() -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+
+                uiState.errorRes != null && uiState.pokemonList.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(stringResource(R.string.retry_button))
+                        uiState.errorRes?.let { errorRes ->
+                            Text(
+                                text = stringResource(errorRes),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Button(
+                            onClick = viewModel::refresh,
+                            modifier = Modifier.padding(top = 12.dp),
+                        ) {
+                            Text(stringResource(R.string.retry_button))
+                        }
                     }
                 }
-            }
 
-            else -> {
-                PullToRefreshBox(
-                    modifier = Modifier.fillMaxSize(),
-                    isRefreshing = uiState.isLoading,
-                    onRefresh = viewModel::refresh,
-                ) {
-                    LazyColumn(
+                else -> {
+                    PullToRefreshBox(
                         modifier = Modifier.fillMaxSize(),
-                        state = lazyListState,
+                        isRefreshing = uiState.isLoading,
+                        onRefresh = viewModel::refresh,
                     ) {
-                        itemsIndexed(uiState.pokemonList) { index, pokemon ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onNavigateToDetail(pokemon.name) }
-                                    .padding(16.dp),
-                            ) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            state = lazyListState,
+                        ) {
+                            itemsIndexed(uiState.pokemonList) { index, pokemon ->
                                 Text(
                                     text = pokemon.name.replaceFirstChar { char ->
                                         if (char.isLowerCase()) char.titlecase() else char.toString()
                                     },
-                                )
-                            }
-
-                            if (index < uiState.pokemonList.lastIndex) {
-                                HorizontalDivider()
-                            }
-                        }
-
-                        if (uiState.isLoadingMore) {
-                            item {
-                                Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .clickable { onNavigateToDetail(pokemon.name) }
                                         .padding(16.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CircularProgressIndicator()
+                                )
+
+                                if (index < uiState.pokemonList.lastIndex) {
+                                    HorizontalDivider()
+                                }
+                            }
+
+                            if (uiState.isLoadingMore) {
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        CircularProgressIndicator()
+                                    }
                                 }
                             }
                         }

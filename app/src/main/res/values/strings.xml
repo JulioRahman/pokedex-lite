@@ -21,4 +21,7 @@
     <string name="error_load_pokemon">Failed to load Pokemon</string>
     <string name="error_load_more_pokemon">Failed to load more Pokemon</string>
     <string name="error_pokemon_not_found">Pokemon not found</string>
+    <string name="search_pokemon_placeholder_exact">Search exact Pokemon name</string>
+    <string name="error_search_query_empty">Please enter a pokemon name</string>
+    <string name="error_search_pokemon_network">Network error, try again</string>
 </resources>

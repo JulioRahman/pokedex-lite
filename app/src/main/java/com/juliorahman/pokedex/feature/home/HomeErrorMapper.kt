@@ -16,3 +16,10 @@ fun PokemonError.toHomeErrorRes(isLoadingMore: Boolean): Int =
         PokemonError.POKEMON_NOT_FOUND ->
             R.string.error_pokemon_not_found
     }
+
+@StringRes
+fun PokemonError.toSearchErrorRes(): Int =
+    when (this) {
+        PokemonError.NETWORK_ERROR -> R.string.error_search_pokemon_network
+        PokemonError.POKEMON_NOT_FOUND -> R.string.error_pokemon_not_found
+    }
