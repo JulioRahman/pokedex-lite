@@ -6,9 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,56 +64,59 @@ class MainActivity : ComponentActivity() {
 
                 val backStack = rememberNavBackStack(startDestination!!)
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
-                        NavDisplay(
-                            backStack = backStack,
-                            onBack = dropUnlessResumed { backStack.removeLastOrNull() },
-                            entryDecorators = listOf(
-                                rememberSaveableStateHolderNavEntryDecorator(),
-                                rememberViewModelStoreNavEntryDecorator(),
-                            ),
-                            entryProvider = entryProvider {
-                                entry<Route.Login> {
-                                    LoginScreen(
-                                        onLoginSuccess = {
-                                            backStack.clear()
-                                            backStack.add(Route.Main)
-                                        },
-                                        onNavigateToRegister = {
-                                            backStack.add(Route.Register)
-                                        },
-                                    )
-                                }
+                NavDisplay(
+                    backStack = backStack,
+                    onBack = dropUnlessResumed { backStack.removeLastOrNull() },
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                    entryProvider = entryProvider {
+                        entry<Route.Login> {
+                            LoginScreen(
+                                onLoginSuccess = {
+                                    backStack.clear()
+                                    backStack.add(Route.Main)
+                                },
+                                onNavigateToRegister = {
+                                    backStack.add(Route.Register)
+                                },
+                            )
+                        }
 
-                                entry<Route.Register> {
-                                    RegisterScreen(
-                                        onRegisterSuccess = {
-                                            backStack.removeLastOrNull()
-                                        },
-                                    )
+                        entry<Route.Register> {
+                            RegisterScreen(
+                                onRegisterSuccess = {
+                                    backStack.removeLastOrNull()
+                                },
+                                onBackClick = {
+                                    backStack.removeLastOrNull()
                                 }
+                            )
+                        }
 
-                                entry<Route.Main> {
-                                    MainScreen(
-                                        innerPadding = innerPadding,
-                                        onNavigateToDetail = { name ->
-                                            backStack.add(Route.Detail(name))
-                                        },
-                                        onLogout = {
-                                            backStack.clear()
-                                            backStack.add(Route.Login)
-                                        },
-                                    )
-                                }
+                        entry<Route.Main> {
+                            MainScreen(
+                                onNavigateToDetail = { name ->
+                                    backStack.add(Route.Detail(name))
+                                },
+                                onLogout = {
+                                    backStack.clear()
+                                    backStack.add(Route.Login)
+                                },
+                            )
+                        }
 
-                                entry<Route.Detail> { detailRoute ->
-                                    DetailScreen(name = detailRoute.name)
-                                }
-                            },
-                        )
-                    }
-                }
+                        entry<Route.Detail> { detailRoute ->
+                            DetailScreen(
+                                name = detailRoute.name,
+                                onBackClick = {
+                                    backStack.removeLastOrNull()
+                                },
+                            )
+                        }
+                    },
+                )
             }
         }
     }

@@ -1,7 +1,7 @@
 package com.juliorahman.pokedex.navigation
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -26,7 +26,6 @@ import com.juliorahman.pokedex.feature.profile.ProfileScreen
 
 @Composable
 fun MainScreen(
-    innerPadding: PaddingValues,
     onNavigateToDetail: (String) -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -49,7 +48,7 @@ fun MainScreen(
         }
 
     Scaffold(
-        modifier = Modifier.consumeWindowInsets(innerPadding),
+        contentWindowInsets = WindowInsets.navigationBars,
         bottomBar = {
             MainBottomBar(
                 currentTab = currentTab,

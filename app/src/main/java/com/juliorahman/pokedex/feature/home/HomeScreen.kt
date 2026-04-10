@@ -17,12 +17,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +41,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.juliorahman.pokedex.R
 import com.juliorahman.pokedex.ui.component.OfflineBanner
+import com.juliorahman.pokedex.ui.util.capitalizeFirst
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onNavigateToDetail: (String) -> Unit,
@@ -81,153 +86,161 @@ fun HomeScreen(
             }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onSearchQueryChanged,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                placeholder = {
-                    Text(stringResource(R.string.search_pokemon_placeholder_filter_or_exact))
-                },
-                trailingIcon = {
-                    IconButton(onClick = viewModel::searchPokemon) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { viewModel.searchPokemon() }),
-                singleLine = true,
-            )
-
-            uiState.searchError?.let { searchError ->
-                Text(
-                    text = stringResource(searchError),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                when {
-                    uiState.isLoading && uiState.pokemonList.isEmpty() -> {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                    }
-
-                    uiState.errorRes != null && uiState.pokemonList.isEmpty() -> {
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            uiState.errorRes?.let { errorRes ->
-                                Text(
-                                    text = stringResource(errorRes),
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                            Button(
-                                onClick = viewModel::refresh,
-                                modifier = Modifier.padding(top = 12.dp),
-                            ) {
-                                Text(stringResource(R.string.retry_button))
-                            }
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.home_title)) })
+        },
+    ) { contentPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                OutlinedTextField(
+                    value = uiState.searchQuery,
+                    onValueChange = viewModel::onSearchQueryChanged,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    placeholder = {
+                        Text(stringResource(R.string.search_pokemon_placeholder_filter_or_exact))
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = viewModel::searchPokemon) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search",
+                            )
                         }
-                    }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { viewModel.searchPokemon() }),
+                    singleLine = true,
+                )
 
-                    else -> {
-                        PullToRefreshBox(
-                            modifier = Modifier.fillMaxSize(),
-                            isRefreshing = uiState.isLoading,
-                            onRefresh = viewModel::refresh,
-                        ) {
-                            if (isFiltering && filteredPokemon.isEmpty()) {
-                                Box(modifier = Modifier.fillMaxSize()) {
+                uiState.searchError?.let { searchError ->
+                    Text(
+                        text = stringResource(searchError),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                ) {
+                    when {
+                        uiState.isLoading && uiState.pokemonList.isEmpty() -> {
+                            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                        }
+
+                        uiState.errorRes != null && uiState.pokemonList.isEmpty() -> {
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                uiState.errorRes?.let { errorRes ->
                                     Text(
-                                        text = stringResource(R.string.search_pokemon_empty_filtered),
-                                        modifier = Modifier
-                                            .align(Alignment.Center)
-                                            .padding(horizontal = 24.dp),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        text = stringResource(errorRes),
                                         textAlign = TextAlign.Center,
                                     )
                                 }
-                            } else {
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxSize(),
-                                    state = lazyListState,
+                                Button(
+                                    onClick = viewModel::refresh,
+                                    modifier = Modifier.padding(top = 12.dp),
                                 ) {
-                                    itemsIndexed(filteredPokemon) { index, pokemon ->
+                                    Text(stringResource(R.string.retry_button))
+                                }
+                            }
+                        }
+
+                        else -> {
+                            PullToRefreshBox(
+                                modifier = Modifier.fillMaxSize(),
+                                isRefreshing = uiState.isLoading,
+                                onRefresh = viewModel::refresh,
+                            ) {
+                                if (isFiltering && filteredPokemon.isEmpty()) {
+                                    Box(modifier = Modifier.fillMaxSize()) {
                                         Text(
-                                            text = pokemon.name.replaceFirstChar { char ->
-                                                if (char.isLowerCase()) char.titlecase() else char.toString()
-                                            },
+                                            text = stringResource(R.string.search_pokemon_empty_filtered),
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable { onNavigateToDetail(pokemon.name) }
-                                                .padding(16.dp),
+                                                .align(Alignment.Center)
+                                                .padding(horizontal = 24.dp),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
                                         )
-
-                                        if (index < filteredPokemon.lastIndex) {
-                                            HorizontalDivider()
-                                        }
                                     }
-
-                                    if (uiState.isLoadingMore) {
-                                        item {
-                                            Box(
+                                } else {
+                                    LazyColumn(
+                                        modifier = Modifier.fillMaxSize(),
+                                        state = lazyListState,
+                                    ) {
+                                        itemsIndexed(filteredPokemon) { index, pokemon ->
+                                            Text(
+                                                text = pokemon.name.capitalizeFirst(),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
+                                                    .clickable { onNavigateToDetail(pokemon.name) }
                                                     .padding(16.dp),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                CircularProgressIndicator()
+                                            )
+
+                                            if (index < filteredPokemon.lastIndex) {
+                                                HorizontalDivider()
                                             }
                                         }
-                                    }
 
-                                    if (!isFiltering && listErrorRes != null && uiState.pokemonList.isNotEmpty()) {
-                                        item {
-                                            Column(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(16.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                            ) {
-                                                Text(
-                                                    text = stringResource(listErrorRes),
-                                                    color = MaterialTheme.colorScheme.error,
-                                                    textAlign = TextAlign.Center,
-                                                )
-                                                Button(
-                                                    onClick = {
-                                                        if (uiState.isLoadMoreError) {
-                                                            viewModel.loadMore()
-                                                        } else {
-                                                            viewModel.refresh()
-                                                        }
-                                                    },
-                                                    modifier = Modifier.padding(top = 12.dp),
+                                        if (uiState.isLoadingMore) {
+                                            item {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(16.dp),
+                                                    contentAlignment = Alignment.Center,
                                                 ) {
-                                                    Text(stringResource(R.string.retry_button))
+                                                    CircularProgressIndicator()
                                                 }
                                             }
                                         }
-                                    }
 
-                                    if (uiState.isOffline) {
-                                        item {
-                                            Spacer(modifier = Modifier.height(72.dp))
+                                        if (!isFiltering && listErrorRes != null && uiState.pokemonList.isNotEmpty()) {
+                                            item {
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(16.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                ) {
+                                                    Text(
+                                                        text = stringResource(listErrorRes),
+                                                        color = MaterialTheme.colorScheme.error,
+                                                        textAlign = TextAlign.Center,
+                                                    )
+                                                    Button(
+                                                        onClick = {
+                                                            if (uiState.isLoadMoreError) {
+                                                                viewModel.loadMore()
+                                                            } else {
+                                                                viewModel.refresh()
+                                                            }
+                                                        },
+                                                        modifier = Modifier.padding(top = 12.dp),
+                                                    ) {
+                                                        Text(stringResource(R.string.retry_button))
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (uiState.isOffline) {
+                                            item {
+                                                Spacer(modifier = Modifier.height(72.dp))
+                                            }
                                         }
                                     }
                                 }
@@ -236,14 +249,14 @@ fun HomeScreen(
                     }
                 }
             }
-        }
-        if (uiState.isOffline) {
-            OfflineBanner(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
+            if (uiState.isOffline) {
+                OfflineBanner(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
         }
     }
 }
