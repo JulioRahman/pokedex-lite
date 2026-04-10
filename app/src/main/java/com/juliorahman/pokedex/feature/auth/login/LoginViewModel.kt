@@ -2,6 +2,7 @@ package com.juliorahman.pokedex.feature.auth.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.juliorahman.pokedex.core.data.local.SessionManager
 import com.juliorahman.pokedex.core.domain.common.Result
 import com.juliorahman.pokedex.core.domain.usecase.LoginUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -63,6 +65,7 @@ class LoginViewModel @Inject constructor(
 
             when (result) {
                 is Result.Success -> {
+                    sessionManager.saveSession(result.data.email)
                     _uiState.update {
                         it.copy(isLoading = false)
                     }

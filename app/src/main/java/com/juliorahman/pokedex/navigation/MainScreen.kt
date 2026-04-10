@@ -1,6 +1,7 @@
 package com.juliorahman.pokedex.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -27,12 +28,13 @@ import com.juliorahman.pokedex.feature.profile.ProfileScreen
 fun MainScreen(
     innerPadding: PaddingValues,
     onNavigateToDetail: (String) -> Unit,
+    onLogout: () -> Unit,
 ) {
     val homeBackStack = rememberNavBackStack(MainTab.Home.route)
     val profileBackStack = rememberNavBackStack(MainTab.Profile.route)
 
     val homeEntries = rememberHomeEntries(homeBackStack, onNavigateToDetail)
-    val profileEntries = rememberProfileEntries(profileBackStack)
+    val profileEntries = rememberProfileEntries(profileBackStack, onLogout)
 
     var currentTab by rememberSaveable { mutableStateOf(MainTab.Home) }
     val currentEntries =
@@ -47,6 +49,7 @@ fun MainScreen(
         }
 
     Scaffold(
+        modifier = Modifier.consumeWindowInsets(innerPadding),
         bottomBar = {
             MainBottomBar(
                 currentTab = currentTab,
@@ -85,12 +88,13 @@ private fun rememberHomeEntries(
 @Composable
 private fun rememberProfileEntries(
     backStack: NavBackStack<NavKey>,
+    onLogout: () -> Unit,
 ): List<NavEntry<NavKey>> {
     ensureTabRoot(backStack, MainTab.Profile.route)
     val provider =
         entryProvider<NavKey> {
             entry<MainTabRoute.Profile> {
-                ProfileScreen()
+                ProfileScreen(onLogoutSuccess = onLogout)
             }
         }
 
