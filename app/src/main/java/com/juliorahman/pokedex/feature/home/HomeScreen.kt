@@ -62,6 +62,13 @@ fun HomeScreen(
             }
         }
     val isFiltering = normalizedSearchQuery.isNotBlank()
+    val canAutoLoadMore =
+        !isFiltering &&
+            !uiState.isLoading &&
+            !uiState.isLoadingMore &&
+            !uiState.isLoadMoreError &&
+            uiState.canLoadMore &&
+            filteredPokemon.isNotEmpty()
 
     LaunchedEffect(viewModel) {
         viewModel.searchEvent.collect { event ->
@@ -71,16 +78,14 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(lazyListState, isFiltering) {
-        if (isFiltering) return@LaunchedEffect
+    LaunchedEffect(lazyListState, canAutoLoadMore, filteredPokemon.size) {
+        if (!canAutoLoadMore) return@LaunchedEffect
 
-        snapshotFlow { lazyListState.layoutInfo }
-            .collect { layoutInfo ->
-                val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index
-                    ?: return@collect
-                val totalItemsCount = layoutInfo.totalItemsCount
+        snapshotFlow { lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .collect { lastVisibleItemIndex ->
+                if (lastVisibleItemIndex == null) return@collect
 
-                if (lastVisibleItemIndex >= totalItemsCount - 1) {
+                if (lastVisibleItemIndex >= filteredPokemon.lastIndex) {
                     viewModel.loadMore()
                 }
             }
@@ -224,7 +229,7 @@ fun HomeScreen(
                                                     Button(
                                                         onClick = {
                                                             if (uiState.isLoadMoreError) {
-                                                                viewModel.loadMore()
+                                                                viewModel.retryLoadMore()
                                                             } else {
                                                                 viewModel.refresh()
                                                             }

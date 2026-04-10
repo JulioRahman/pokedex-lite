@@ -103,6 +103,19 @@ class HomeViewModel @Inject constructor(
         if (
             currentState.isLoading ||
             currentState.isLoadingMore ||
+            currentState.isLoadMoreError ||
+            !currentState.canLoadMore ||
+            currentState.searchQuery.isNotBlank()
+        ) return
+
+        fetchPokemon(offset = currentState.offset, isLoadingMore = true)
+    }
+
+    fun retryLoadMore() {
+        val currentState = _uiState.value
+        if (
+            currentState.isLoading ||
+            currentState.isLoadingMore ||
             !currentState.canLoadMore ||
             currentState.searchQuery.isNotBlank()
         ) {
