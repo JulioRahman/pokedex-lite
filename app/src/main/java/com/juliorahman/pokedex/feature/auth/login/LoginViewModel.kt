@@ -32,7 +32,6 @@ class LoginViewModel @Inject constructor(
             it.copy(
                 email = email,
                 emailErrorRes = null,
-                generalErrorRes = null,
             )
         }
     }
@@ -42,7 +41,6 @@ class LoginViewModel @Inject constructor(
             it.copy(
                 password = password,
                 passwordErrorRes = null,
-                generalErrorRes = null,
             )
         }
     }
@@ -56,7 +54,6 @@ class LoginViewModel @Inject constructor(
                 isLoading = true,
                 emailErrorRes = null,
                 passwordErrorRes = null,
-                generalErrorRes = null,
             )
         }
 
@@ -79,8 +76,10 @@ class LoginViewModel @Inject constructor(
                             isLoading = false,
                             emailErrorRes = errors.emailErrorRes,
                             passwordErrorRes = errors.passwordErrorRes,
-                            generalErrorRes = errors.generalErrorRes,
                         )
+                    }
+                    errors.generalErrorRes?.let { generalErrorRes ->
+                        _effect.emit(LoginUiEffect.ShowGeneralError(generalErrorRes))
                     }
                 }
             }
